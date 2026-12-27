@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../helpers.php'; ?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -53,11 +54,13 @@
       <li class="dropdown"><a class="dropdown-toggle" id="qw" data-toggle="dropdown" href="#" style="font-weight:bold;color:white "> <span class="glyphicon glyphicon-user"></span>&nbsp&nbsp
         <?php
         include 'conn.php';
-        $username=$_SESSION['username'];
-        $sql="select * from admin_info where admin_username='$username'";
-        $result=mysqli_query($conn,$sql) or die("query failed.");
-        $row=mysqli_fetch_assoc($result);
-        echo "Hello ".$row['admin_name'];
+        $username = (string) ($_SESSION['username'] ?? '');
+        $stmt = mysqli_prepare($conn, 'select admin_name from admin_info where admin_username = ? limit 1');
+        mysqli_stmt_bind_param($stmt, 's', $username);
+        mysqli_stmt_execute($stmt);
+        $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        mysqli_stmt_close($stmt);
+        echo 'Hello ' . e($row['admin_name'] ?? '');
        ?><span class="caret"></span></a>
         <ul class="dropdown-menu" style="background-color:#D6EAF8;">
           <li><a href="change_password.php" style="color:#DC7633  ">Change Password </a></li>

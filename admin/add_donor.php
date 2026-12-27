@@ -1,4 +1,4 @@
-<?php include 'session.php'; ?>
+<?php include 'session.php'; require_once __DIR__ . '/../helpers.php'; ?>
 <html>
 
 <head>
@@ -87,7 +87,7 @@
         $result=mysqli_query($conn,$sql) or die("query unsuccessful.");
       while($row=mysqli_fetch_assoc($result)){
        ?>
-       <option value=" <?php echo $row['blood_id'] ?>"> <?php echo $row['blood_group'] ?> </option>
+       <option value="<?php echo e($row['blood_id']) ?>"><?php echo e($row['blood_group']) ?></option>
      <?php } ?>
       </select>
       </div>

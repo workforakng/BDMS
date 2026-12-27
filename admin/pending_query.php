@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/session.php'; require_once __DIR__ . '/../helpers.php'; ?>
 <html>
 
 <head>
@@ -64,9 +65,13 @@ include 'conn.php';
             <?php
             echo '<div class="alert alert-info alert_dismissible"><b><button type="button" class="close" data-dismiss="alert">&times;</button></b><b>Pending Request "Read".</b></div>';
 
-            $que_id = $_GET['id'];
-             $sql1="update contact_query set query_status='1' where  query_id={$que_id}";
-              $result=mysqli_query($conn,$sql1);
+            $que_id = (int) ($_GET['id'] ?? 0);
+            if ($que_id > 0) {
+              $stmt = mysqli_prepare($conn, 'update contact_query set query_status=1 where query_id=?');
+              mysqli_stmt_bind_param($stmt, 'i', $que_id);
+              mysqli_stmt_execute($stmt);
+              mysqli_stmt_close($stmt);
+            }
             ?>
         }
       }
@@ -79,11 +84,7 @@ include 'conn.php';
         include 'conn.php';
 
           $limit = 10;
-          if(isset($_GET['page'])){
-            $page = $_GET['page'];
-          }else{
-            $page = 1;
-          }
+          $page = query_int('page');
           $offset = ($page - 1) * $limit;
           $count=$offset+1;
         $sql= " select * from contact_query where query_status>1 LIMIT {$offset},{$limit}";

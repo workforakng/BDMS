@@ -38,7 +38,7 @@
       $result=mysqli_query($conn,$sql) or die("query unsuccessful.");
     while($row=mysqli_fetch_assoc($result)){
      ?>
-     <option value=" <?php echo $row['blood_id'] ?>"> <?php echo $row['blood_group'] ?> </option>
+     <option value="<?php echo e($row['blood_id']) ?>"><?php echo e($row['blood_group']) ?></option>
     <?php } ?>
 </select>
 </div>
@@ -55,10 +55,12 @@
 
 </div><div class="row">
 <?php if(isset($_POST['search'])){
-
-  $bg=$_POST['blood'];
-  $sql= "select * from donor_details join blood where donor_details.donor_blood=blood.blood_id AND donor_blood='{$bg}' order by rand() limit 5";
-  $result=mysqli_query($conn,$sql) or die("query unsuccessful.");
+  require_once __DIR__ . '/helpers.php';
+  $bg = (int) ($_POST['blood'] ?? 0);
+  $stmt = mysqli_prepare($conn, 'select * from donor_details join blood where donor_details.donor_blood=blood.blood_id AND donor_blood=? order by rand() limit 5');
+  mysqli_stmt_bind_param($stmt, 'i', $bg);
+  mysqli_stmt_execute($stmt);
+  $result = mysqli_stmt_get_result($stmt);
     if(mysqli_num_rows($result)>0)   {
     while($row = mysqli_fetch_assoc($result)) {
       ?>
@@ -67,13 +69,13 @@
       <div class="card" style="width:300px">
           <img class="card-img-top" src="image\blood_drop_logo.jpg" alt="Card image" style="width:100%;height:300px">
           <div class="card-body">
-            <h3 class="card-title"><?php echo $row['donor_name']; ?></h3>
+            <h3 class="card-title"><?php echo e($row['donor_name']); ?></h3>
             <p class="card-text">
-              <b>Blood Group : </b> <b><?php echo $row['blood_group']; ?></b><br>
-              <b>Mobile No. : </b> <?php echo $row['donor_number']; ?><br>
-              <b>Gender : </b><?php echo $row['donor_gender']; ?><br>
-              <b>Age : </b> <?php echo $row['donor_age']; ?><br>
-              <b>Address : </b> <?php echo $row['donor_address']; ?><br>
+              <b>Blood Group : </b> <b><?php echo e($row['blood_group']); ?></b><br>
+              <b>Mobile No. : </b> <?php echo e($row['donor_number']); ?><br>
+              <b>Gender : </b><?php echo e($row['donor_gender']); ?><br>
+              <b>Age : </b> <?php echo e($row['donor_age']); ?><br>
+              <b>Address : </b> <?php echo e($row['donor_address']); ?><br>
             </p>
 
           </div>

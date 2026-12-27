@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/session.php'; require_once __DIR__ . '/../helpers.php'; ?>
 <html>
 
 <head>
@@ -60,11 +61,7 @@ include 'conn.php';
         include 'conn.php';
 
         $limit = 10;
-        if(isset($_GET['page'])){
-          $page = $_GET['page'];
-        }else{
-          $page = 1;
-        }
+        $page = query_int('page');
         $offset = ($page - 1) * $limit;
         $count=$offset+1;
         $sql= "select * from donor_details join blood where donor_details.donor_blood=blood.blood_id LIMIT {$offset},{$limit}";
@@ -90,13 +87,13 @@ include 'conn.php';
             while($row = mysqli_fetch_assoc($result)) { ?>
           <tr>
                   <td><?php echo $count++; ?></td>
-                  <td><?php echo $row['donor_name']; ?></td>
-                  <td><?php echo $row['donor_number']; ?></td>
-                  <td><?php echo $row['donor_mail']; ?></td>
-                  <td><?php echo $row['donor_age']; ?></td>
-                  <td><?php echo $row['donor_gender']; ?></td>
-                    <td><?php echo $row['blood_group']; ?></td>
-                    <td><?php echo $row['donor_address']; ?></td>
+                  <td><?php echo e($row['donor_name']); ?></td>
+                  <td><?php echo e($row['donor_number']); ?></td>
+                  <td><?php echo e($row['donor_mail']); ?></td>
+                  <td><?php echo e($row['donor_age']); ?></td>
+                  <td><?php echo e($row['donor_gender']); ?></td>
+                    <td><?php echo e($row['blood_group']); ?></td>
+                    <td><?php echo e($row['donor_address']); ?></td>
                     <td id="he" style="width:100px">
                     <a style="background-color:aqua" href='delete.php?id=<?php echo $row['donor_id']; ?>'> Delete </a>
                 </td>

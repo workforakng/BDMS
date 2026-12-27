@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/session.php'; require_once __DIR__ . '/../helpers.php'; ?>
 
 <html>
 
@@ -64,11 +65,7 @@ include 'conn.php';
       <hr>
       <?php
       $limit = 3;
-      if(isset($_GET['page'])){
-        $page = $_GET['page'];
-      }else{
-        $page = 1;
-      }
+      $page = query_int('page');
       $offset = ($page - 1) * $limit;
       $count=$offset+1;
         $sql= "select * from pages LIMIT {$offset},{$limit} ";

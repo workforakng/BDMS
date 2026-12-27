@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: blood_donation
+    volumes:
+      - ./sql/blood_bank_database.sql:/docker-entrypoint-initdb.d/blood_bank_database.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: blood_donation
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy

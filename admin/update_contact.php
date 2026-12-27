@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/session.php'; require_once __DIR__ . '/../helpers.php'; ?>
 <html>
 
 <head>
@@ -51,15 +52,14 @@ $active="contact";
       <hr>
       <?php if(isset($_POST['update']))
       {
-        $address=$_POST['address'];
-        $number=$_POST['email'];
-        $email=$_POST['contactno'];
-        $conn=mysqli_connect("localhost","root","","blood_donation") or die("Connection error");
-        $sql= "update contact_info set contact_address='{$address}', contact_mail='{$email}', contact_phone='{$number}' where contact_id='1'";
-        $result=mysqli_query($conn,$sql) or die("query unsuccessful.");
-      echo '<div class="alert alert-success"><b>Contact Details Updated Successfully.</b></div>';
-
-        mysqli_close($conn);
+        $address = trim((string) ($_POST['address'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $number = trim((string) ($_POST['contactno'] ?? ''));
+        $stmt = mysqli_prepare($conn, "update contact_info set contact_address=?, contact_mail=?, contact_phone=? where contact_id='1'");
+        mysqli_stmt_bind_param($stmt, 'sss', $address, $email, $number);
+        mysqli_stmt_execute($stmt) or die("query unsuccessful.");
+        mysqli_stmt_close($stmt);
+        echo '<div class="alert alert-success"><b>Contact Details Updated Successfully.</b></div>';
       }
       ?>
 

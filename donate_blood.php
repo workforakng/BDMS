@@ -13,6 +13,7 @@
 
 <body>
 <?php
+require_once __DIR__ . '/helpers.php';
 $active ='donate';
  include('head.php') ?>
 
@@ -63,7 +64,7 @@ $active ='donate';
     $result=mysqli_query($conn,$sql) or die("query unsuccessful.");
   while($row=mysqli_fetch_assoc($result)){
    ?>
-   <option value=" <?php echo $row['blood_id'] ?>"> <?php echo $row['blood_group'] ?> </option>
+   <option value="<?php echo e($row['blood_id']) ?>"><?php echo e($row['blood_group']) ?></option>
   <?php } ?>
 </select>
 </div>

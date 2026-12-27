@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/session.php'; require_once __DIR__ . '/../helpers.php'; ?>
 <html>
 
 <head>
@@ -156,12 +157,18 @@ include 'sidebar.php'; ?>
 
     <?php if(isset($_POST['submit']))
     {
-      $type=$_GET['type'];
-      $data=$_POST['data'];
-      $conn=mysqli_connect("localhost","root","","blood_donation") or die("Connection error");
-      $sql= "update pages set page_data='{$data}'where page_type='{$type}'";
-      $result=mysqli_query($conn,$sql) or die("query unsuccessful.");
-    echo '<div class="alert alert-success"><b>Page Data Updated Successfully.</b></div>';
+      $allowed_types = ['aboutus', 'donor', 'needforblood', 'bloodtips', 'whoyouhelp', 'bloodgroups', 'universal'];
+      $type = (string) ($_GET['type'] ?? '');
+      if (in_array($type, $allowed_types, true)) {
+        $data = (string) ($_POST['data'] ?? '');
+        $stmt = mysqli_prepare($conn, 'update pages set page_data=? where page_type=?');
+        mysqli_stmt_bind_param($stmt, 'ss', $data, $type);
+        mysqli_stmt_execute($stmt) or die("query unsuccessful.");
+        mysqli_stmt_close($stmt);
+        echo '<div class="alert alert-success"><b>Page Data Updated Successfully.</b></div>';
+      } else {
+        echo '<div class="alert alert-danger"><b>Unknown page type.</b></div>';
+      }
     }
 
     ?>

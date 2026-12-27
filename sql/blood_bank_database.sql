@@ -18,13 +18,13 @@ create table admin_info(
 admin_id int(10) NOT NULL UNIQUE AUTO_INCREMENT,
 admin_name varchar(50) NOT NULL,
 admin_username varchar(50) NOT NULL UNIQUE,
-admin_password varchar(50) NOT NULL,
+admin_password varchar(255) NOT NULL,
 Primary key(admin_id)
 );
 
 /*  insert admin data into admin_info table*/
 insert into admin_info(admin_name,admin_username,admin_password)
-values("Akshar","workforakng",123);
+values("Akshar","workforakng","$2y$12$L1L44DjHMEg3DNHuC84x1eHeQ6RElkX5HlUxwMPZRyf/IriQWh/fy");
 
 /*create table blood in which all blood group is stored.*/
 create table blood(

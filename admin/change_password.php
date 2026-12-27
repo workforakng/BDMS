@@ -98,40 +98,43 @@ include 'sidebar.php'; ?>
 
 
 if(isset($_POST["submit"])){
-  $username=$_SESSION['username'];
-  $password=mysqli_real_escape_string($conn,$_POST["currpassword"]);
-  $sql="select * from admin_info where admin_username='$username'";
-  $result=mysqli_query($conn,$sql) or die("query failed.");
-  if(mysqli_num_rows($result)>0)
-  {
-    while($row=mysqli_fetch_assoc($result)){
-      if($password==$row['admin_password']){
+  $username = (string) ($_SESSION['username'] ?? '');
+  $current = (string) ($_POST['currpassword'] ?? '');
+  $new = (string) ($_POST['newpassword'] ?? '');
+  $confirm = (string) ($_POST['confirmpassword'] ?? '');
 
-    $newpassword=mysqli_real_escape_string($conn,$_POST["newpassword"]);
-    $confpassword=mysqli_real_escape_string($conn,$_POST["confirmpassword"]);
+  $stmt = mysqli_prepare($conn, 'SELECT admin_id, admin_password FROM admin_info WHERE admin_username = ? LIMIT 1');
+  mysqli_stmt_bind_param($stmt, 's', $username);
+  mysqli_stmt_execute($stmt);
+  $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+  mysqli_stmt_close($stmt);
 
-    if($newpassword==$confpassword)
-    {
-      if($newpassword!=$password)
-      {
-      $sql1="UPDATE admin_info set admin_password='{$newpassword}' where admin_username='{$username}'";
-      $result1=mysqli_query($conn,$sql1) or die("query failed.");
+  $matches = false;
+  if ($row) {
+    $stored = (string) $row['admin_password'];
+    $matches = (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2'))
+      ? password_verify($current, $stored)
+      : hash_equals($stored, $current);
+  }
+
+  if ($matches) {
+    if ($new !== $confirm) {
+      echo '<div class="alert alert-warning alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button> <b>New Password and Confirm Password Not Matched!</b></div>';
+    } elseif ($new === $current) {
+      echo '<div class="alert alert-info alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><b>New Password Can not be same as Current Password..</b></div>';
+    } elseif (strlen($new) < 6) {
+      echo '<div class="alert alert-warning alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button> <b>New Password must be at least 6 characters.</b></div>';
+    } else {
+      $hash = password_hash($new, PASSWORD_DEFAULT);
+      $upd = mysqli_prepare($conn, 'UPDATE admin_info SET admin_password = ? WHERE admin_username = ?');
+      mysqli_stmt_bind_param($upd, 'ss', $hash, $username);
+      mysqli_stmt_execute($upd) or die("query failed.");
+      mysqli_stmt_close($upd);
       echo '<div class="alert alert-success alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><b> Password Changed Successfully.</b></div>';
-      }
-      else {
-          echo  '<div class="alert alert-info alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><b>New Password Can not be same as Current Password..</b></div>';
-          }
-      }
-
-      else {
-        echo '<div class="alert alert-warning alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button> <b>New Password and Confirm Password Not Matched!</b></div>';
-      }
     }
-  else {
+  } else {
     echo '<div class="alert alert-danger alert_dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><b> Current Password not matched!</b></div>';
   }
-}
-}
 }
 ?>
 <?php
